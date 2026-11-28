@@ -133,20 +133,31 @@ namespace FanControl.CurveReader
         {
             return Translator.Translate(element is FilteredSensor ? TextId.SensorType : TextId.ControlType);
         }
+
         // Busca en los datos del RPC el elemento con ese Identifier y devuelve su valor redondeado.
-        // Devuelve false si el RPC no lo incluye en esta lectura.
+        // Devuelve false si el RPC no lo incluye en esta lectura, o si lo incluye sin valor disponible
+        // (desde la V287 el valor viaja dentro de un SensorValue que puede venir vacío o sin HasValue).
         private static bool GetRPCValue(string identifier, out byte value)
         {
             foreach (SensorMessage rpcElement in _rpcData)
-                if (rpcElement.Identifier == identifier)
+            {
+                if (rpcElement.Identifier != identifier) continue;
+
+                SensorValue rpcValue = rpcElement.Value;
+                if (rpcValue == null || !rpcValue.HasValue || float.IsNaN(rpcValue.Value))
                 {
-                    value = (byte)Math.Round(rpcElement.Value);
-                    return true;
+                    value = 0;
+                    return false;
                 }
+
+                value = (byte)Math.Round(rpcValue.Value);
+                return true;
+            }
 
             value = 0;
             return false;
         }
+
         private class CurveCalculator
         {
             //En alguna versión posterior se calcularán las curvas aquí. Como son cálculos complejos
