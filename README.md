@@ -14,8 +14,8 @@ Logger plugin for Fan Control that records the active profile and changes in sen
 
 ## Requirements
 
-- Tested with Fan Control v273 and later
-- .NET Framework 4.8
+- Fan Control v287 and later.
+- .NET Framework 4.8.
 
 ## Operation
 
@@ -79,4 +79,4 @@ CurveReaderConfigurator embeds [Newtonsoft.Json](https://www.newtonsoft.com/json
 
 ## Version
 
-2.3
+2.3.1
