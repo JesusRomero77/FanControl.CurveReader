@@ -143,14 +143,13 @@ namespace FanControl.CurveReader
             {
                 if (rpcElement.Identifier != identifier) continue;
 
-                SensorValue rpcValue = rpcElement.Value;
-                if (rpcValue == null || !rpcValue.HasValue || float.IsNaN(rpcValue.Value))
+                if (rpcElement.Value == null || !rpcElement.Value.HasValue || float.IsNaN(rpcElement.Value.Value))
                 {
                     value = 0;
                     return false;
                 }
 
-                value = (byte)Math.Round(rpcValue.Value);
+                value = (byte)Math.Round(rpcElement.Value.Value);
                 return true;
             }
 
