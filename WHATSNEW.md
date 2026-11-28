@@ -4,7 +4,7 @@
 
 ## 2.3.1
 
-- Compatibility with Fan Control V287. This version requires Fan Control V287 or later. Fan Control V287 changed how sensor values are sent to plugins, and CurveReader 2.3 and earlier may stop recording values with it. For Fan Control V286 and earlier, keep using CurveReader 2.3.
+- Compatibility with Fan Control V287. This version requires Fan Control V287 or later. Fan Control V287 changed how sensor values are sent to plugins, and CurveReader 2.3 and earlier may stop recording values with it. For Fan Control V286 and earlier, keep using [CurveReader 2.3](https://github.com/JesusRomero77/FanControl.CurveReader/releases/tag/v2.3).
 - Elements whose value is reported as unavailable by Fan Control are skipped instead of being recorded.
 - CurveReaderConfigurator has no changes; it only receives the new version number.
 
