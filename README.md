@@ -14,7 +14,7 @@ Logger plugin for FanControl that records the active profile and changes in sens
 
 ## Requirements
 
-- Requires Fan Control V287 or later. For Fan Control V286 and earlier, use [CurveReader 2.3](https://github.com/JesusRomero77/FanControl.CurveReader/releases/tag/v2.3).
+- Requires FanControl V287 or later. For FanControl V286 and earlier, use [CurveReader 2.3](https://github.com/JesusRomero77/FanControl.CurveReader/releases/tag/v2.3).
 - .NET Framework 4.8.
 
 ## Operation
