@@ -1,6 +1,12 @@
 # What's New
 
-> **WatchTower:** CurveReader can now also be configured with [WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower), a program that configures the whole family of plugins. It saves the same `CurveReaderLoggerConfig.xml`, so CurveReader 2.3 works with it without any change. WatchTower is the recommended configurator and the one that will keep receiving support; CurveReaderConfigurator remains available but receives no new features.
+> **WatchTower:** CurveReader can now also be configured with [WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower), a program that configures the whole family of plugins. It saves the same `CurveReaderLoggerConfig.xml`, so CurveReader 2.3.1 works with it without any change. WatchTower is the recommended configurator and the one that will keep receiving support; CurveReaderConfigurator remains available but receives no new features.
+
+## 2.3.1
+
+- Compatibility with Fan Control V287. This version requires Fan Control V287 or later. Fan Control V287 changed how sensor values are sent to plugins, and CurveReader 2.3 and earlier no longer record any value with it. For Fan Control V286 and earlier, keep using CurveReader 2.3.
+- Elements whose value is reported as unavailable by Fan Control are skipped instead of being recorded.
+- CurveReaderConfigurator has no changes; it only receives the new version number.
 
 ## 2.3
 
