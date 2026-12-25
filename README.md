@@ -1,6 +1,6 @@
 # FanControl.CurveReader
 
-Logger plugin for FanControl that records the active profile and changes in sensors and fan controls, with an optional companion app to choose what is recorded and how often.
+Logger plugin for FanControl that records the active profile and changes in sensors and fan controls. What is recorded and how often can be configured with WatchTower.
 
 ## Features
 
