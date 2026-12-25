@@ -1,163 +1,49 @@
-﻿
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace FanControl.CurveReader
 {
-    internal class LogFileManager
+    internal static class LogFileManager
     {
+        private const int EndOfLogMarkerWidth = 37;
+        private const long MaxLogSize = 100L * 1024L * 1024L;
+        private const double SizeAfterPurge = 0.8;
 
-        private const int EndOfLogMarkerWidth = 37; // Ancho de la línea de la marca de fin de log, con el título centrado entre signos "=".
-        private static readonly FileInfo _logFile = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FanControl", "CurveReader.log"));
-        private static readonly List<string> _profileSummaries = new List<string>();
+        private static readonly FileInfo _logFile = new FileInfo(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FanControl", "CurveReader.log"));
 
-        // Construye una cabecera del log: el título centrado entre signos "=" hasta el ancho indicado.
-        // Así quien añada un idioma no tiene que contar los signos a mano.
+        // Construye una cabecera: el título centrado entre signos "=" hasta el ancho indicado.
         public static string BuildHeader(string title, int width)
         {
             int fill = Math.Max(2, width - title.Length - 2);
             int left = fill / 2;
-            int right = fill - left;
-            return new string('=', left) + " " + title + " " + new string('=', right);
+            return new string('=', left) + " " + title + " " + new string('=', fill - left);
         }
 
-        // Marca de fin de log en el idioma actual.
         public static string GetEndOfLogMarker()
         {
             return BuildHeader(Translator.Translate(TextId.EndOfLog), EndOfLogMarkerWidth);
         }
 
-        // Indica si la línea es la marca de fin de log en cualquiera de los idiomas, porque el
-        // idioma pudo cambiar desde la última vez que el plugin escribió el log.
-        private static bool IsEndOfLogMarker(string line)
+        // Quita la marca de fin de log de una sesión anterior, en cualquier idioma.
+        public static void RemoveEndOfLogMarker()
         {
-            string trimmed = line.Trim();
-            foreach (string title in Translator.GetTextInAllLanguages(TextId.EndOfLog))
-                if (trimmed == BuildHeader(title, EndOfLogMarkerWidth)) return true;
-
-            return false;
-        }
-        public static void AddProfileSummary(string summary)
-        {
-            _profileSummaries.Add(summary);
-        }
-        public static void LoadExistingProfileSummaries()
-        {
-            var keptLines = new List<string>();
-            var currentSummary = new StringBuilder();
-            int equalsCount = 0;
-            bool markerFound = false;
-
+            _logFile.Refresh();
             if (!_logFile.Exists) return;
+
             string[] lines = File.ReadAllLines(_logFile.FullName);
+            if (!lines.Any(IsEndOfLogMarker)) return;
 
-            // Recorremos el archivo línea a línea, descartando la marca de fin de log
-            // y acumulando cada bloque de resumen de perfil (desde la primera línea "="
-            // hasta la tercera) para añadirlo a la lista mediante AddProfileSummary.
-            foreach (string line in lines)
-            {
-                if (IsEndOfLogMarker(line))
-                {
-                    markerFound = true;
-                    continue;
-                }
-
-                if (equalsCount > 0)
-                {
-                    currentSummary.Append(line).Append(Environment.NewLine);
-
-                    if (line.StartsWith("="))
-                    {
-                        equalsCount++;
-                        if (equalsCount == 3)
-                        {
-                            AddProfileSummary(currentSummary.ToString());
-                            currentSummary.Clear();
-                            equalsCount = 0;
-                        }
-                    }
-                }
-                else if (line.StartsWith("="))
-                {
-                    equalsCount = 1;
-                    currentSummary.Append(line).Append(Environment.NewLine);
-                }
-
-                keptLines.Add(line);
-            }
-
-            // Solo reescribimos el archivo si se encontró y descartó la marca de fin de log.
-            if (markerFound)
-            {
-                using (StreamWriter writer = new StreamWriter(_logFile.FullName, false))
-                {
-                    foreach (string line in keptLines) writer.WriteLine(line);
-                }
-                _logFile.Refresh();
-            }
+            File.WriteAllLines(_logFile.FullName, lines.Where(line => !IsEndOfLogMarker(line)));
         }
-        private static void DeleteFirstProfileSummary(string[] lines, ref long currentSize)
-        {
-            if (_profileSummaries.Count == 0) return;
 
-            // El resumen guardado en memoria conserva los saltos de línea tal cual se
-            // escribieron en el archivo; lo partimos en líneas para poder compararlas
-            // una a una contra las líneas del archivo y borrar exactamente ese bloque.
-            List<string> summaryLines = new List<string>(
-                _profileSummaries[0].Split(new[] { Environment.NewLine }, StringSplitOptions.None));
-            if (summaryLines.Count > 0 && summaryLines[summaryLines.Count - 1] == string.Empty)
-                summaryLines.RemoveAt(summaryLines.Count - 1);
-
-            int summaryIndex = 0;
-            int lastMatchedLine = -1;
-
-            for (int i = 0; i < lines.Length && summaryIndex < summaryLines.Count; i++)
-            {
-                if (lines[i] == null || lines[i] != summaryLines[summaryIndex]) continue;
-
-                long lineSize = Encoding.UTF8.GetByteCount(lines[i] + Environment.NewLine);
-                lines[i] = null;
-                currentSize -= lineSize;
-                lastMatchedLine = i;
-                summaryIndex++;
-            }
-
-            // Limpiamos líneas en blanco sueltas que hayan quedado justo después del
-            // bloque borrado, y también al principio del archivo.
-            if (lastMatchedLine >= 0)
-            {
-                for (int i = lastMatchedLine + 1; i < lines.Length; i++)
-                {
-                    if (lines[i] == null) continue;
-                    if (!string.IsNullOrWhiteSpace(lines[i])) break;
-
-                    long lineSize = Encoding.UTF8.GetByteCount(lines[i] + Environment.NewLine);
-                    lines[i] = null;
-                    currentSize -= lineSize;
-                }
-            }
-
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (lines[i] == null) continue;
-                if (!string.IsNullOrWhiteSpace(lines[i])) break;
-
-                long lineSize = Encoding.UTF8.GetByteCount(lines[i] + Environment.NewLine);
-                lines[i] = null;
-                currentSize -= lineSize;
-            }
-
-            _profileSummaries.RemoveAt(0);
-        }
+        // Añade texto al log; si se pasaría del tamaño máximo, antes purga lo más antiguo.
         public static void WriteLog(string text)
         {
-            const long maxLogSize = 100L * 1024L * 1024L; // 100MB
-
             Directory.CreateDirectory(_logFile.DirectoryName);
-
             _logFile.Refresh();
 
             if (!_logFile.Exists)
@@ -166,92 +52,93 @@ namespace FanControl.CurveReader
                 return;
             }
 
-            long newTextSize = System.Text.Encoding.UTF8.GetByteCount(text);
-            
-
-            if (_logFile.Length + newTextSize <= maxLogSize)
+            long newTextSize = Encoding.UTF8.GetByteCount(text);
+            if (_logFile.Length + newTextSize <= MaxLogSize)
             {
                 File.AppendAllText(_logFile.FullName, text);
                 return;
             }
 
+            WriteWithPurge(text, newTextSize);
+        }
+
+        private static bool IsEndOfLogMarker(string line)
+        {
+            string trimmed = line.Trim();
+            foreach (string title in Translator.GetTextInAllLanguages(TextId.EndOfLog))
+                if (trimmed == BuildHeader(title, EndOfLogMarkerWidth)) return true;
+
+            return false;
+        }
+
+        // Borra en memoria los registros más antiguos y reescribe el archivo una sola vez.
+        private static void WriteWithPurge(string text, long newTextSize)
+        {
             string[] lines = File.ReadAllLines(_logFile.FullName);
-
             long currentSize = _logFile.Length;
+            long targetSize = (long)(MaxLogSize * SizeAfterPurge) - newTextSize;
 
-            // Eliminamos registros antiguos (en memoria, marcando líneas como null)
-            // hasta liberar suficiente espacio; la reescritura del archivo se hace
-            // una sola vez, después del bucle, no en cada iteración.
-            if (currentSize + newTextSize > maxLogSize)
-                while (currentSize + newTextSize > maxLogSize * 0.8)
-                {
-                    bool removedLine = false;
-                    
-                    for (int i = 0; i < lines.Length; i++)
-                        if (lines[i] != null && lines[i].StartsWith("["))
-                        {
-                            long lineSize = System.Text.Encoding.UTF8.GetByteCount(lines[i] + Environment.NewLine);
-                            lines[i] = null;
-                            currentSize -= lineSize;
-                            removedLine = true;
-                            break;
-                        }
-                    
-                    if (removedLine)
-                    {
-                        int firstContentLine = -1;
-                        
-                        for (int i = 0; i < lines.Length; i++)
-                            if (lines[i] != null && !string.IsNullOrWhiteSpace(lines[i]))
-                            {
-                                firstContentLine = i;
-                                break;
-                            }
-                        
-                        if (firstContentLine >= 0)
-                        {
-                            if (_profileSummaries.Count == 0) break;
-                            
-                            string[] summaryLines = _profileSummaries[0].Split(new[] { Environment.NewLine }, StringSplitOptions.None);
-                            int summaryLineCount = summaryLines.Length;
-                            if (summaryLineCount > 0 && summaryLines[summaryLineCount - 1] == string.Empty) summaryLineCount--;
-                            
-                            int lastSummaryLine  = firstContentLine + summaryLineCount - 1;
+            // Una sola pasada desde el principio hasta liberar el espacio necesario.
+            for (int i = 0; i < lines.Length && currentSize > targetSize; i++)
+            {
+                if (!lines[i].StartsWith("[")) continue;
 
-                            if (lastSummaryLine >= 0)
-                            {
-                                int nextContentLine = -1;
+                currentSize -= Encoding.UTF8.GetByteCount(lines[i] + Environment.NewLine);
+                lines[i] = null;
+            }
 
-                                for (int i = lastSummaryLine + 1; i < lines.Length; i++)
-                                    if (lines[i] != null && !string.IsNullOrWhiteSpace(lines[i]))
-                                    {
-                                        nextContentLine = i;
-                                        break;
-                                    }
-                                
-                                if (nextContentLine >= 0 && !lines[nextContentLine].StartsWith("[")) DeleteFirstProfileSummary(lines, ref currentSize);
-                            }
-                        }
-                        
-                        bool remainingRecords = false;
-                        
-                        for (int i = 0; i < lines.Length; i++)
-                            if (lines[i] != null && lines[i].StartsWith("["))
-                            {
-                                remainingRecords = true;
-                                break;
-                            }
-                        if (!remainingRecords) break;
-                    }
-                }
-            
+            RemoveSummariesWithoutRecords(lines);
 
-            // Reconstruimos el archivo una sola vez, ya con todo el espacio liberado,
-            // y añadimos el nuevo texto al final.
+            // Escribe lo que queda, sin huecos grandes de líneas en blanco.
             using (StreamWriter writer = new StreamWriter(_logFile.FullName, false))
             {
-                foreach (string line in lines) if (line != null) writer.WriteLine(line);
+                bool contentStarted = false;
+                int blankRun = 0;
+
+                foreach (string line in lines)
+                {
+                    if (line == null) continue;
+
+                    blankRun = string.IsNullOrWhiteSpace(line) ? blankRun + 1 : 0;
+                    if ((!contentStarted && blankRun > 0) || blankRun > 2) continue;
+
+                    contentStarted = true;
+                    writer.WriteLine(line);
+                }
+
                 writer.Write(text);
+            }
+        }
+
+        // Borra los resúmenes de perfil que se han quedado sin registros (el último se conserva).
+        private static void RemoveSummariesWithoutRecords(string[] lines)
+        {
+            var blocks = new List<(int First, int Last)>();
+            int first = 0;
+            int equalsCount = 0;
+
+            // Localiza cada resumen: desde su primera línea "=" hasta la tercera.
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i] == null || !lines[i].StartsWith("=") || IsEndOfLogMarker(lines[i])) continue;
+
+                if (equalsCount == 0) first = i;
+                if (++equalsCount < 3) continue;
+
+                blocks.Add((first, i));
+                equalsCount = 0;
+            }
+
+            for (int b = 0; b < blocks.Count - 1; b++)
+            {
+                bool hasRecords = false;
+                for (int i = blocks[b].Last + 1; i < blocks[b + 1].First && !hasRecords; i++)
+                    hasRecords = lines[i] != null && lines[i].StartsWith("[");
+
+                if (hasRecords) continue;
+
+                for (int i = blocks[b].First; i <= blocks[b].Last; i++)
+                    lines[i] = null;
             }
         }
     }

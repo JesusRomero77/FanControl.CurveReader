@@ -176,7 +176,6 @@ namespace FanControl.CurveReader
 
             text += new string('=', SummaryWidth) + "\r\n\r\n";
 
-            LogFileManager.AddProfileSummary(text);
             LogFileManager.WriteLog(text);
         }
         public static string GetFileName()
