@@ -29,7 +29,7 @@ When the interface is opened, control is transferred from the background service
 
 The plugin works on its own. Without any configuration, every sensor and fan control of the active profile is logged whenever its value changes.
 
-To customize this behavior, use the optional companion app (see below). For each sensor and fan control of a profile you can set:
+To customize this behavior, por use WatchTower (see below). For each sensor and fan control of a profile you can set:
 
 - **Log**: whether it is recorded in the log or not.
 - **Interval**: seconds (1 to 3600) the element waits after being recorded before it is checked again. Useful for values that change slowly or that you do not need every second.
@@ -45,9 +45,7 @@ Curves are listed in the profile summary, but their values are not logged.
 
 ## Companion app
 
-### Recommended: WatchTower
-
-The recommended way to configure CurveReader is [WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower), a portable program (a single .exe, no installation, available in English and Spanish) that configures CurveReader and the other plugins of the family (RemoteSensors and DataServer) in one place. It requires Windows and .NET Framework 4.8. **WatchTower is the configurator that will keep receiving support and new features.**
+[WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower) is a portable program (a single .exe, no installation, available in English and Spanish) that configures CurveReader and the other plugins of the family (RemoteSensors and DataServer) in one place. It requires Windows and .NET Framework 4.8.
 
 1. Download `WatchTower.exe` from the WatchTower Releases page and run it.
 2. In its Settings menu, use "Specify FanControl path" and indicate where FanControl.exe (or a shortcut to it) is.
@@ -55,15 +53,7 @@ The recommended way to configure CurveReader is [WatchTower](https://github.com/
 4. Adjust the log option, interval and threshold of each sensor and fan control.
 5. Save from the File menu.
 
-### CurveReaderConfigurator
-
-CurveReaderConfigurator is the original companion app. It only configures CurveReader and it is still included in this release for those who prefer a small app dedicated to this plugin. It receives no new features and may be removed in a future version, so new users should choose WatchTower. It requires Windows and .NET Framework 4.8 and is available in English and Spanish. Download it from the same release as the plugin.
-
-Both apps save the same `CurveReaderLoggerConfig.xml`, so you can use either of them. The steps are the same: indicate where FanControl.exe is, choose a profile, adjust each sensor and fan control, and save from the File menu.
-
-Neither app modifies Fan Control's profile files; they only read them. CurveReaderConfigurator's own settings are stored in `CurveReaderConfiguratorSettings.xml`, in `%LocalAppData%\FanControl`.
-
-The language chosen in either app is also saved in `CurveReaderLoggerConfig.xml` and used by the plugin to write the log. Without an app, the log is written in English.
+WatchTower does not modify Fan Control's profile files; it only reads them. The language chosen in WatchTower is saved in `CurveReaderLoggerConfig.xml` when you save, and the plugin uses it to write the log. Without it, the log is written in English.
 
 ## Fan Control sensor
 
