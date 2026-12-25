@@ -1,6 +1,6 @@
 # What's New
 
-> **WatchTower:** CurveReader can now also be configured with [WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower), a program that configures the whole family of plugins. It saves the same `CurveReaderLoggerConfig.xml`, so CurveReader 2.3.1 works with it without any change. WatchTower is the recommended configurator and the one that will keep receiving support; CurveReaderConfigurator remains available but receives no new features.
+> **WatchTower:** CurveReader is configured with [WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower), a program that configures the whole family of plugins. It saves `CurveReaderLoggerConfig.xml`, the same file the plugin has always used.
 
 ## 2.4
 
