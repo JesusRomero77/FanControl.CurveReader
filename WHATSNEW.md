@@ -2,6 +2,11 @@
 
 > **WatchTower:** CurveReader can now also be configured with [WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower), a program that configures the whole family of plugins. It saves the same `CurveReaderLoggerConfig.xml`, so CurveReader 2.3.1 works with it without any change. WatchTower is the recommended configurator and the one that will keep receiving support; CurveReaderConfigurator remains available but receives no new features.
 
+## 2.4
+
+- CurveReaderConfigurator has been removed. Use [WatchTower](https://github.com/JesusRomero77/FanControl.WatchTower) to configure CurveReader. Your settings are kept, because both use the same `CurveReaderLoggerConfig.xml`.
+- Purging the log when it reaches its size limit is now much faster.
+
 ## 2.3.1
 
 - Compatibility with Fan Control V287. This version requires Fan Control V287 or later. Fan Control V287 changed how sensor values are sent to plugins, and CurveReader 2.3 and earlier may stop recording values with it. For Fan Control V286 and earlier, keep using [CurveReader 2.3](https://github.com/JesusRomero77/FanControl.CurveReader/releases/tag/v2.3).
