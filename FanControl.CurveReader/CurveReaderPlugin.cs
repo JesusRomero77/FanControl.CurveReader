@@ -25,7 +25,7 @@ namespace FanControl.CurveReader
             // 1. Crear el sensor para que Fan Control acepte el plugin
             container.TempSensors.Add(new LoggerSensor());
 
-            // 2. LogFileManager: carga los resúmenes de perfil ya existentes en el log
+            // 2. LogFileManager: quita la marca de fin de log de la sesión anterior
             LogFileManager.RemoveEndOfLogMarker();
 
             // 3. Esperar a que Fan Control y RPC terminen de arrancar e iniciar el arranque del plugin en segundo plano
