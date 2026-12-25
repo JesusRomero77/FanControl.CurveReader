@@ -29,7 +29,7 @@ When the interface is opened, control is transferred from the background service
 
 The plugin works on its own. Without any configuration, every sensor and fan control of the active profile is logged whenever its value changes.
 
-To customize this behavior, por use WatchTower (see below). For each sensor and fan control of a profile you can set:
+To customize this behavior, use WatchTower (see below). For each sensor and fan control of a profile you can set:
 
 - **Log**: whether it is recorded in the log or not.
 - **Interval**: seconds (1 to 3600) the element waits after being recorded before it is checked again. Useful for values that change slowly or that you do not need every second.
